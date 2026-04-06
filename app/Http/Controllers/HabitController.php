@@ -64,7 +64,7 @@ class HabitController extends Controller
         $this->checkAchievements($user);
 
         return redirect()->route('habits.index')
-            ->with('success', 'Habit berhasil dibuat! 🎉');
+            ->with('success', 'Habit berhasil dibuat!');
     }
 
     /**
@@ -137,7 +137,7 @@ class HabitController extends Controller
         $habit->update($validated);
 
         return redirect()->route('habits.show', $habit)
-            ->with('success', 'Habit berhasil diupdate! ✅');
+            ->with('success', 'Habit berhasil diupdate!');
     }
 
     /**
@@ -183,10 +183,10 @@ class HabitController extends Controller
         // 3. Cek achievement (langsung di controller)
         $newAchievements = $this->checkAchievements(Auth::user());
 
-        $message = 'Check-in berhasil! 🎉';
+        $message = 'Check-in berhasil!';
         if (!empty($newAchievements)) {
             $names = collect($newAchievements)->pluck('name')->join(', ');
-            $message .= " Achievement unlocked: $names 🏆";
+            $message .= " Achievement unlocked: $names";
         }
 
         return back()->with('success', $message);

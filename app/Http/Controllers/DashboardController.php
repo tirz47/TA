@@ -73,9 +73,10 @@ class DashboardController extends Controller
 
         $logs = $user->habitLogs()
             ->where('logged_at', '>=', $startDate->toDateString())
-            ->selectRaw('logged_at, COUNT(*) as count')
-            ->groupBy('logged_at')
-            ->pluck('count', 'logged_at')
+            ->selectRaw('DATE(logged_at) as log_date, COUNT(*) as count')
+            ->groupBy('log_date')
+            ->toBase()
+            ->pluck('count', 'log_date')
             ->toArray();
 
         $data = [];

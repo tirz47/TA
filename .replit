@@ -35,5 +35,16 @@ externalPort = 80
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["php", "artisan", "serve", "--host=0.0.0.0", "--port=5000"]
+run = ["bash", "-c", "php artisan schedule:work --no-interaction & php artisan serve --host=0.0.0.0 --port=5000"]
 build = ["bash", "-c", "composer install --no-dev --optimize-autoloader && npm run build && php artisan config:cache && php artisan route:cache && php artisan view:cache"]
+
+[userenv]
+
+[userenv.shared]
+MAIL_MAILER = "smtp"
+MAIL_HOST = "smtp.gmail.com"
+MAIL_PORT = "587"
+MAIL_SCHEME = ""
+MAIL_FROM_ADDRESS = "fathiralghani11@gmail.com"
+MAIL_FROM_NAME = "KonsistenKu"
+MAIL_TIMEOUT = "15"

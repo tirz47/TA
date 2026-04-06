@@ -130,7 +130,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold">Bagaimana perasaanmu?</label>
                         <div class="d-flex gap-2">
-                            @foreach(['great' => '😊 Great', 'good' => '🙂 Good', 'okay' => '😐 Okay', 'bad' => '😞 Bad'] as $val => $label)
+                            @foreach(['great' => 'Great', 'good' => 'Good', 'okay' => 'Okay', 'bad' => 'Bad'] as $val => $label)
                                 <input type="radio" class="btn-check" name="mood" value="{{ $val }}" id="mood_{{ $val }}">
                                 <label class="btn btn-outline-secondary" for="mood_{{ $val }}">{{ $label }}</label>
                             @endforeach
