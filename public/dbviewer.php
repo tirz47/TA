@@ -1,5 +1,4 @@
 <?php
-// Simple password protection
 define('DB_VIEWER_PASSWORD', 'konsistenku2024');
 define('SQLITE_PATH', __DIR__ . '/../database/database.sqlite');
 
@@ -38,7 +37,7 @@ if (!isset($_SESSION['dbviewer_auth'])) {
     </head>
     <body>
         <div class="box">
-            <h2>🔐 Database Viewer</h2>
+            <h2>Database Viewer</h2>
             <form method="POST">
                 <input type="password" name="password" placeholder="Masukkan password" autofocus>
                 <?php if (!empty($error)): ?>
@@ -53,26 +52,23 @@ if (!isset($_SESSION['dbviewer_auth'])) {
     exit;
 }
 
-// Connected — load Adminer with SQLite pre-selected
+// Set GET params so Adminer auto-selects SQLite driver and database
 $_GET['sqlite'] = '';
 $_GET['db'] = SQLITE_PATH;
+$_GET['username'] = '';
 
+// Anonymous class — does NOT extend Adminer to avoid "class not found" timing issue.
+// Adminer calls these methods by name, not by type-check.
 function adminer_object() {
-    class AdminerSQLite extends Adminer {
-        function login($login, $password) { return true; }
-        function name() { return 'KonsistenKu — DB Viewer'; }
-        function credentials() {
-            return ['', '', ''];
-        }
-        function database() {
-            return SQLITE_PATH;
-        }
-        function databases($flush = true) {
-            return [SQLITE_PATH];
-        }
-        function headers() {}
-    }
-    return new AdminerSQLite();
+    return new class {
+        public function login($login, $password) { return true; }
+        public function name() { return 'KonsistenKu &mdash; DB Viewer'; }
+        public function credentials() { return ['', '', '']; }
+        public function css() { return []; }
+        public function headers() {}
+        public function loginForm() {}
+        public function tablesPrint($tables) { return false; }
+    };
 }
 
 ob_start();
@@ -80,12 +76,9 @@ include __DIR__ . '/adminer.php';
 $content = ob_get_clean();
 
 // Inject logout button
-$content = str_replace(
-    '</body>',
-    '<form method="POST" style="position:fixed;top:10px;right:10px;z-index:9999">
-        <button name="logout" value="1" style="background:#dc2626;color:white;border:none;padding:.4rem .8rem;border-radius:5px;cursor:pointer;font-size:.85rem">Logout</button>
-    </form></body>',
-    $content
-);
+$logout = '<form method="POST" style="position:fixed;top:10px;right:10px;z-index:9999">
+    <button name="logout" value="1" style="background:#dc2626;color:white;border:none;padding:.4rem .9rem;border-radius:5px;cursor:pointer;font-size:.85rem">Logout</button>
+</form>';
+$content = str_replace('</body>', $logout . '</body>', $content);
 
 echo $content;
