@@ -18,6 +18,8 @@ class SendHabitReminders extends Command
 
     public function handle(): void
     {
+        ini_set('default_socket_timeout', 15);
+
         $now = Carbon::now();
         $currentTime = $now->format('H:i');
         $force = (bool) $this->option('force');
