@@ -19,10 +19,24 @@ class HabitReminderMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $sentAt = now()->timezone(config('app.timezone'))->format('Y-m-d H:i');
-
         return new Envelope(
-            subject: "[KonsistenKu] Pengingat Habit: {$this->habit->name} ({$sentAt})",
+            subject: "[KonsistenKu] Jangan lupa: {$this->habit->name} hari ini!",
+            tags: ['habit-reminder'],
+            metadata: [
+                'habit_id' => $this->habit->id,
+            ],
+        );
+    }
+
+    public function headers(): \Illuminate\Mail\Mailables\Headers
+    {
+        $unsubUrl = route('habits.show', $this->habit);
+        return new \Illuminate\Mail\Mailables\Headers(
+            text: [
+                'List-Unsubscribe' => "<{$unsubUrl}>",
+                'Precedence'       => 'bulk',
+                'X-Mailer'         => 'KonsistenKu',
+            ],
         );
     }
 
