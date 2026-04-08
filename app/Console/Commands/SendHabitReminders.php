@@ -12,8 +12,7 @@ use Illuminate\Support\Facades\Mail;
 class SendHabitReminders extends Command
 {
     protected $signature = 'habits:send-reminders
-                            {--force : Kirim reminder tanpa filter jam (untuk testing)}
-                            {--window= : Toleransi menit setelah reminder_time (opsional)}';
+                            {--force : Kirim reminder tanpa filter jam (untuk testing)}';
     protected $description = 'Kirim email reminder untuk habits yang waktunya sudah tiba';
 
     public function handle(): void
@@ -22,12 +21,11 @@ class SendHabitReminders extends Command
 
         $now = Carbon::now();
         $today = $now->toDateString();
-        $currentTime = $now->format('H:i');
+        $currentHour = (int) $now->format('H');
+        $currentMinute = (int) $now->format('i');
         $force = (bool) $this->option('force');
-        $windowOption = $this->option('window');
-        $window = is_numeric($windowOption) ? max((int) $windowOption, 0) : null;
 
-        $this->info("Mengecek reminders untuk jam: {$currentTime}");
+        $this->info("Mengecek reminders untuk jam: {$now->format('H:i')}");
 
         $baseHabits = Habit::with('user')
             ->where('is_active', true)
@@ -39,26 +37,18 @@ class SendHabitReminders extends Command
 
         $timeFilteredHabits = $force
             ? $baseHabits
-            : $baseHabits->filter(function ($habit) use ($now, $window) {
-                $reminderTime = Carbon::parse($habit->reminder_time)->format('H:i');
-                $todayReminder = Carbon::today()->setTimeFromTimeString($reminderTime);
+            : $baseHabits->filter(function ($habit) use ($currentHour, $currentMinute) {
+                $reminderTime = Carbon::parse($habit->reminder_time);
+                $reminderHour = (int) $reminderTime->format('H');
+                $reminderMinute = (int) $reminderTime->format('i');
 
-                $diffMinutes = $todayReminder->diffInMinutes($now, false);
-
-                if (is_null($window)) {
-                    return $diffMinutes >= 0;
-                }
-
-                return $diffMinutes >= 0 && $diffMinutes <= $window;
+                return $reminderHour === $currentHour && $reminderMinute === $currentMinute;
             });
 
         if ($force) {
             $this->line('Mode force aktif: melewati filter jam reminder.');
-        } elseif (is_null($window)) {
-            $this->line('Mode catch-up aktif: reminder tetap dikirim jika jamnya sudah lewat hari ini.');
-            $this->line("Habit yang sudah melewati jam reminder: {$timeFilteredHabits->count()}");
         } else {
-            $this->line("Habit yang masuk window waktu ({$window} menit): {$timeFilteredHabits->count()}");
+            $this->line("Habit yang cocok jam {$now->format('H:i')}: {$timeFilteredHabits->count()}");
         }
 
         $habits = $timeFilteredHabits->filter(fn($h) => !$h->isLoggedToday());
@@ -67,8 +57,6 @@ class SendHabitReminders extends Command
         $count = 0;
         foreach ($habits as $habit) {
             if (!$force) {
-                // Insert dulu — jika berhasil (1), kita yang "menang" lock, kirim email.
-                // Jika gagal (0) karena UNIQUE constraint, proses lain sudah kirim hari ini.
                 $acquired = DB::table('reminder_logs')->insertOrIgnore([
                     'habit_id'      => $habit->id,
                     'user_id'       => $habit->user_id,
@@ -87,7 +75,6 @@ class SendHabitReminders extends Command
                 $count++;
                 $this->info("Sent reminder to {$habit->user->email} for: {$habit->name}");
             } catch (\Throwable $exception) {
-                // Kirim gagal — hapus log supaya bisa retry nanti
                 if (!$force) {
                     DB::table('reminder_logs')
                         ->where('habit_id', $habit->id)
