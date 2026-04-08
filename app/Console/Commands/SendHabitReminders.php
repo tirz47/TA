@@ -17,15 +17,13 @@ class SendHabitReminders extends Command
 
     public function handle(): void
     {
-        ini_set('default_socket_timeout', 15);
+        ini_set('default_socket_timeout', 30);
 
         $now = Carbon::now();
         $today = $now->toDateString();
-        $currentHour = (int) $now->format('H');
-        $currentMinute = (int) $now->format('i');
         $force = (bool) $this->option('force');
 
-        $this->info("Mengecek reminders untuk jam: {$now->format('H:i')}");
+        $this->info("Mengecek reminders untuk jam: {$now->format('H:i')} (timezone: {$now->timezoneName})");
 
         $baseHabits = Habit::with('user')
             ->where('is_active', true)
@@ -37,18 +35,22 @@ class SendHabitReminders extends Command
 
         $timeFilteredHabits = $force
             ? $baseHabits
-            : $baseHabits->filter(function ($habit) use ($currentHour, $currentMinute) {
+            : $baseHabits->filter(function ($habit) use ($now) {
                 $reminderTime = Carbon::parse($habit->reminder_time);
                 $reminderHour = (int) $reminderTime->format('H');
                 $reminderMinute = (int) $reminderTime->format('i');
 
-                return $reminderHour === $currentHour && $reminderMinute === $currentMinute;
+                $todayReminder = Carbon::today()->setHour($reminderHour)->setMinute($reminderMinute)->setSecond(0);
+
+                $diffMinutes = $now->diffInMinutes($todayReminder, false);
+
+                return $diffMinutes >= -5 && $diffMinutes <= 0;
             });
 
         if ($force) {
             $this->line('Mode force aktif: melewati filter jam reminder.');
         } else {
-            $this->line("Habit yang cocok jam {$now->format('H:i')}: {$timeFilteredHabits->count()}");
+            $this->line("Habit dalam window 5 menit terakhir: {$timeFilteredHabits->count()}");
         }
 
         $habits = $timeFilteredHabits->filter(fn($h) => !$h->isLoggedToday());

@@ -52,3 +52,7 @@ sed -i "s|^DB_CONNECTION=.*|DB_CONNECTION=pgsql|" .env
 sed -i "s|^SESSION_DRIVER=.*|SESSION_DRIVER=database|" .env
 sed -i "s|^QUEUE_CONNECTION=.*|QUEUE_CONNECTION=sync|" .env
 sed -i "s|^CACHE_STORE=.*|CACHE_STORE=file|" .env
+
+sed -i "s|^MAIL_SCHEME=.*|MAIL_SCHEME=|" .env
+sed -i "s|^APP_TIMEZONE=.*|APP_TIMEZONE=Asia/Jakarta|" .env
+sed -i "s|^APP_ENV=.*|APP_ENV=production|" .env
