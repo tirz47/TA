@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DatabaseAdminController;
 use App\Http\Controllers\HabitController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Achievements
     Route::get('/achievements', [AchievementController::class, 'index'])->name('achievements.index');
+
+});
+
+// Database Admin (admin only)
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
+    Route::get('/admin/database', [DatabaseAdminController::class, 'index'])->name('admin.database');
+    Route::get('/admin/database/{table}/{id}/edit', [DatabaseAdminController::class, 'edit'])->name('admin.database.edit');
+    Route::put('/admin/database/{table}/{id}', [DatabaseAdminController::class, 'update'])->name('admin.database.update');
+    Route::delete('/admin/database/{table}/{id}', [DatabaseAdminController::class, 'destroy'])->name('admin.database.destroy');
 });
 
 require __DIR__ . '/auth.php';

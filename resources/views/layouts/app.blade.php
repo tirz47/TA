@@ -174,7 +174,9 @@
         ? 'theme-dashboard'
         : (request()->routeIs('habits.*')
             ? 'theme-habits'
-            : (request()->routeIs('achievements.*') ? 'theme-achievements' : 'theme-default'));
+            : (request()->routeIs('achievements.*')
+                ? 'theme-achievements'
+                : (request()->routeIs('admin.*') ? 'theme-default' : 'theme-default')));
 @endphp
 <body class="app-shell {{ $menuTheme }} @yield('body-class')">
 
@@ -203,6 +205,13 @@
                             <i class="bi bi-trophy me-1"></i> Achievements
                         </a>
                     </li>
+                    @if(auth()->user()->is_admin)
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.database') }}">
+                            <i class="bi bi-database me-1"></i> Database
+                        </a>
+                    </li>
+                    @endif
                 </ul>
                 <ul class="navbar-nav">
                     <li class="nav-item dropdown">
